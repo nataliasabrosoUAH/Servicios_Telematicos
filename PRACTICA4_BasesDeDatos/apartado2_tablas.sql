@@ -23,7 +23,7 @@
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `capturaValor` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` int(11) NOT NULL,
   `valor` decimal(12,4) NOT NULL,
   `sensorId` int(11) NOT NULL,
   `fecha` datetime NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE `capturaValor` (
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `capturaImagen` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` int(11) NOT NULL,
   `imagen` longblob NOT NULL,
   `tamanoX` int(11) NOT NULL,
   `tamanoY` int(11) NOT NULL,
@@ -58,7 +58,7 @@ CREATE TABLE `capturaImagen` (
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `alarma` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` int(11) NOT NULL,
   `sensorId` int(11) NOT NULL,
   `criticidad` int(11) NOT NULL,
   `tipo` varchar(50) NOT NULL,
@@ -81,4 +81,4 @@ CREATE TABLE `alarma` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-11-30 11:41:58
+-- Dump completed on 2026-11-30 12:36:21
