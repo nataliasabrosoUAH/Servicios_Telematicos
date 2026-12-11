@@ -28,13 +28,44 @@ def event_sensor():
 			yield 'data: %s\n\n' % str(data_json)
 			last_value[0] = temperatura
 			#flash('Actualizado sensor de temperatura')
-			 
-		
-		"""PARTE 2: ARRIBA TIENE UN EJEMPLO DE ATUALIZACIÓN DEL SENSOR DE TEMPERATURA POR SSE CUANDO
-		SE HA ACTUALIZADO EL VALOR EN LA BASE DE DATOS
-		ESCRIBA LE CODIGO PARA EL RESTO DE SENSORES """
 
-	   
+		cursor.execute ("select valor from sensors where nombre='humidity' order by time desc")
+		humedad = int(cursor.fetchone()[0])
+		if humedad != last_value[1]:
+			sensor = {"tipo":"humedad", "valor":humedad}
+			data_json = json.dumps(sensor)
+			print (sensor)
+			yield 'data: %s\n\n' % str(data_json)
+			last_value[1] = humedad
+
+		cursor.execute ("select valor from sensors where nombre='light' order by time desc")
+		luz = int(cursor.fetchone()[0])
+		if luz != last_value[2]:
+			sensor = {"tipo":"luz", "valor":luz}
+			data_json = json.dumps(sensor)
+			print (sensor)
+			yield 'data: %s\n\n' % str(data_json)
+			last_value[2] = luz
+
+		cursor.execute ("select valor from sensors where nombre='sound' order by time desc")
+		sound = int(cursor.fetchone()[0])
+		if sound != last_value[3]:
+			sensor = {"tipo":"sonido", "valor":sound}
+			data_json = json.dumps(sensor)
+			print (sensor)
+			yield 'data: %s\n\n' % str(data_json)
+			last_value[3] = sound
+
+		cursor.execute ("select valor from sensors where nombre='motion' order by time desc")
+		motion = int(cursor.fetchone()[0])
+		if motion != last_value[4]:
+			sensor = {"tipo":"movimiento", "valor":motion}
+			data_json = json.dumps(sensor)
+			print (sensor)
+			yield 'data: %s\n\n' % str(data_json)
+			last_value[4] = motion
+
+
 @app.route('/update_sensor')
 def sse_request():	  
 	return Response(event_sensor(), mimetype='text/event-stream')
@@ -45,10 +76,10 @@ def main():
 		
 @app.route('/sensors')
 
-"""
-	PARTE 2: INSERTE AQUÍ EL CÓDIGO DE LA FUNCION SENSORS PARA REDIRIGIR A LA VISTA sensors.html 
-	CUANDO SE RECIBE UN GET A /sensors
-""" 
+def sensors():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    return render_template('sensors.html')
 
 
 @app.route('/login', methods=['GET', 'POST'])
