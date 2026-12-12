@@ -81,6 +81,21 @@ def sensors():
         return redirect(url_for('login'))
     return render_template('sensors.html')
 
+@app.route('/URL/<codigo>')
+def recortador(codigo):
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    conn = mysql.connect()
+    cursor = conn.cursor()
+    
+    cursor.execute("SELECT url FROM urls WHERE codigo=%s", (codigo,))
+    resultado = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    
+    if resultado is None:
+    	return redirect(url_for('main'))
+    return redirect(resultado[0])
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
