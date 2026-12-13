@@ -103,27 +103,42 @@ def urls():
         return redirect(url_for('login'))
 
     error = None
+    mensaje = None
 
     if request.method == 'POST':
         codigo = request.form['codigo']
         url = request.form['url']
 
-        conn = mysql.connect()
-        cursor = conn.cursor()
+        if not codigo or len(codigo) > 20:
+            error = "El código debe tener entre 1 y 20 caracteres"
 
-        cursor.execute("SELECT codigo FROM urls WHERE codigo=%s", (codigo,))
-        resultado = cursor.fetchone()
+        elif not codigo.isalnum():
+            error = "El código solo puede contener letras y números"
 
-        if resultado is None:
-            cursor.execute("INSERT INTO urls (codigo, url) VALUES (%s, %s)", (codigo, url))
-            conn.commit()
+        elif len(url) > 2048:
+            error = "La dirección es demasiado larga"
+
+        elif not url.startswith(('http://', 'https://')):
+            error = "La dirección debe comenzar por http:// o https://"
+
         else:
-            error = "El código introducido ya existe"
+            conn = mysql.connect()
+            cursor = conn.cursor()
 
-        cursor.close()
-        conn.close()
+            cursor.execute("SELECT codigo FROM urls WHERE codigo=%s", (codigo,))
+            resultado = cursor.fetchone()
 
-    return render_template('urls.html', error=error)
+            if resultado is None:
+                cursor.execute("INSERT INTO urls (codigo, url) VALUES (%s, %s)", (codigo, url))
+                conn.commit()
+                mensaje = "URL guardada correctamente"
+            else:
+                error = "El código introducido ya existe"
+
+            cursor.close()
+            conn.close()
+
+    return render_template('urls.html', error=error, mensaje=mensaje)
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():

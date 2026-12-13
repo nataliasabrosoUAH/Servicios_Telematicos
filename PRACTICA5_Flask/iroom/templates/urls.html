@@ -1,4 +1,16 @@
+{% extends "layout.html" %}
+
+{% block body %}
+
 <h2>Añadir nueva URL</h2>
+
+{% if error %}
+    <p>{{ error }}</p>
+{% endif %}
+
+{% if mensaje %}
+    <p>{{ mensaje }}</p>
+{% endif %}
 
 <form method="POST">
 
@@ -11,3 +23,4 @@
     <button type="submit">Guardar URL</button>
 
 </form>
+{% endblock %}
