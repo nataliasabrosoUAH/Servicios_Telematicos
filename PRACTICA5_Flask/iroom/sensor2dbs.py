@@ -12,22 +12,27 @@ db = mysql.connector.connect(host = "localhost", user = "adroom", passwd = "admi
 type_sensor = ['temperature', 'humidity', 'light', 'sound', 'motion']
 last_value = [0,0,0,0,0,0,0,0]
 
-#PONER LA IP DE LA MÁQUINA VIRTUAL EN LA QUE ESTÉ CORRIENDO EL EMULADOR
+#PONER LA IP DE LA MÁQUINA VIRTUAL EN LA QUE ESTÉ CORRIENDO EL EMULADpOR
 server = 'http://127.0.0.1:8000/'
 #server = 'http://10.0.21.132:8000/'
 http = urllib3.PoolManager()
 def updateSensor(code):
 	value = 0
 	try:
-
-		""" PARTE 1:COMPLETAR AQUÍ EL CÓDIGO PARA LLEER EL VALOR DE UN SENSOR CON API REST"""
+		#HUECO 1:leer valor sensor con API REST 
+		response=http.request('GET', server+type_sensor[code])
+		data=json.loads(response.data)
+		value = data[type_sensor[code]]
 
 	except ValueError:
 		print ('Error de leer dato de sensor')
 	if value != last_value[code]:
 		try:
-
-			""" PARTE 1: COMPLETAR AQUÍ EL CÓDIGO PARA ESCRIBIR EN LA BASE DE DATOS EL VALOR DEL SENSOR"""
+			#HUECO 2:guardar el valor si la base datos cambia
+			cursor.execute ("""INSERT INTO sensors(nombre, valor) values(%s, %s)""", (type_sensor[code], value))
+			db.commit()
+			last_value[code]=value
+			print (type_sensor[code] + ': ' + str(value))
 
 		except ValueError:
 			print ('Error al insertar en base de datos')
@@ -43,7 +48,25 @@ def controlLightColor():
 	except ValueError:
 		print ('Error al consultar de base de datos o conectar con iroom')
 
-		""" PARTE 1: COMPLETAR AQUI EL RESTO DE CÓDIGO PARA PROCESAR EL COLOR VERDE Y AZUL"""
+		#""" PARTE 1: COMPLETAR AQUI EL RESTO DE CÓDIGO PARA PROCESAR EL COLOR VERDE Y AZUL"""
+	try:
+			cursor.execute ("""SELECT valor FROM sensors WHERE nombre='green' order by time desc""")
+			green = int(cursor.fetchone()[0])
+			if (green != last_value[6]):
+				last_value[6] = green
+				print ("green:" + str(green))
+				response = http.request('PUT', server+'green/'+str(green))
+	except ValueError:
+		print ('Error al consultar de base de datos o conectar con iroom')
+	try:
+			cursor.execute ("""SELECT valor FROM sensors WHERE nombre='blue' order by time desc""")
+			blue = int(cursor.fetchone()[0])
+			if (blue != last_value[7]):
+				last_value[7] = blue
+				print ("blue:" + str(blue))
+				response = http.request('PUT', server+'blue/'+str(blue))
+	except ValueError:
+		print ('Error al consultar de base de datos o conectar con iroom')
 
 if __name__ == "__main__":
 	cursor=db.cursor(buffered=True)
