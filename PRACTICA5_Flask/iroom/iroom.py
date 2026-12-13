@@ -97,6 +97,34 @@ def recortador(codigo):
     	return redirect(url_for('main'))
     return redirect(resultado[0])
 
+@app.route('/urls', methods=['GET', 'POST'])
+def urls():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+
+    error = None
+
+    if request.method == 'POST':
+        codigo = request.form['codigo']
+        url = request.form['url']
+
+        conn = mysql.connect()
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT codigo FROM urls WHERE codigo=%s", (codigo,))
+        resultado = cursor.fetchone()
+
+        if resultado is None:
+            cursor.execute("INSERT INTO urls (codigo, url) VALUES (%s, %s)", (codigo, url))
+            conn.commit()
+        else:
+            error = "El código introducido ya existe"
+
+        cursor.close()
+        conn.close()
+
+    return render_template('urls.html', error=error)
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
 	error = None
