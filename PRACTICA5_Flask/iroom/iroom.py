@@ -77,25 +77,25 @@ def main():
 @app.route('/sensors')
 
 def sensors():
-    if not session.get('logged_in'):
-        return redirect(url_for('login'))
-    return render_template('sensors.html')
+	if not session.get('logged_in'):
+		return redirect(url_for('login'))
+	return render_template('sensors.html')
 
 @app.route('/URL/<codigo>')
 def recortador(codigo):
-    if not session.get('logged_in'):
-        return redirect(url_for('login'))
-    conn = mysql.connect()
-    cursor = conn.cursor()
-    
-    cursor.execute("SELECT url FROM urls WHERE codigo=%s", (codigo,))
-    resultado = cursor.fetchone()
-    cursor.close()
-    conn.close()
-    
-    if resultado is None:
-    	return redirect(url_for('main'))
-    return redirect(resultado[0])
+	if not session.get('logged_in'):
+		return redirect(url_for('login'))
+	conn = mysql.connect()
+	cursor = conn.cursor()
+	
+	cursor.execute("SELECT url FROM urls WHERE codigo=%s", (codigo,))
+	resultado = cursor.fetchone()
+	cursor.close()
+	conn.close()
+	
+	if resultado is None:
+		return redirect(url_for('main'))
+	return redirect(resultado[0])
 
 @app.route('/urls', methods=['GET', 'POST'])
 def urls():
@@ -169,12 +169,18 @@ def iluminacion():
 
 @app.route('/setcolor', methods=['GET'])
 def setcolor():
-	
-	"""
-		PARTE 3: INSERTE AQUI EL CÓDIGO PARA GUARDAR EL COLOR DE LA BASE DE DATOS 
-		CUANDO SE RECIBE DESDE EL CLIENTE POR AJAX
-	""" 
-
+	#hueco3 parte 3
+	color=request.args.get('color')
+	red   = int('0x' + color[1:3], 16)
+	green = int('0x'+color[3:5],16)
+	blue  = int('0x'+color[5:7],16)
+	conn=mysql.connect()
+	cursor=conn.cursor()
+	cursor.execute ("""INSERT INTO sensors(nombre, valor) values(%s, %s)""", ('red', red))
+	cursor.execute ("""INSERT INTO sensors(nombre, valor) values(%s, %s)""", ('green', green))
+	cursor.execute ("""INSERT INTO sensors(nombre, valor) values(%s, %s)""", ('blue', blue))
+	conn.commit()
+	return jsonify({'red': red, 'green': green, 'blue': blue})
 if __name__=='__main__':
 	with app.test_request_context():
 		app.debug = True
