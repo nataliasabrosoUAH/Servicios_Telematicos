@@ -10,6 +10,8 @@ import mysql.connector
 db = mysql.connector.connect(host = "localhost", user = "adroom", passwd = "adminroom", db = "iroom")
 
 type_sensor = ['temperature', 'humidity', 'light', 'sound', 'motion']
+#MEJORA:limitte cada sensor
+limite=[21,55,90,70,1]
 last_value = [0,0,0,0,0,0,0,0]
 
 #PONER LA IP DE LA MÁQUINA VIRTUAL EN LA QUE ESTÉ CORRIENDO EL EMULADpOR
@@ -33,7 +35,11 @@ def updateSensor(code):
 			db.commit()
 			last_value[code]=value
 			print (type_sensor[code] + ': ' + str(value))
-
+			#MEJORA: alerta si el valor supera limite sensor
+			if value> limite[code]:
+				print('ALERTA: valor de sensor ' + type_sensor[code] +  '= '+ str(value) + ' supera limite:' + str(limite[code]))
+				cursor.execute ("""INSERT INTO alertas(nombre, valor, limite) values(%s, %s, %s)""", (type_sensor[code], value, limite[code]))
+				db.commit()
 		except ValueError:
 			print ('Error al insertar en base de datos')
 
