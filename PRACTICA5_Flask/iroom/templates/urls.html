@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+
+{% block body %}
+<div style="background-color: white; padding: 20px; margin-top: 15px;">
+
+<h2>Añadir nueva URL</h2>
+
+{% if error %}
+    <p>{{ error }}</p>
+{% endif %}
+
+{% if mensaje %}
+    <p>{{ mensaje }}</p>
+{% endif %}
+
+<form method="POST">
+
+<div style="margin-bottom: 10px;">
+    <label>Código corto:</label>
+    <input type="text" name="codigo" required>
+</div>
+
+<div style="margin-bottom: 10px;">
+    <label>Dirección original:</label>
+    <input type="url" name="url" required>
+</div>
+
+<div>
+    <button type="submit">Guardar URL</button>
+</div>
+
+</form>
+</div>
+{% endblock %}

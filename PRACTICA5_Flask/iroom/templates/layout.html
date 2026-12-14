@@ -12,8 +12,9 @@
   {% else %}
     <a href="{{ url_for('sensors') }}">   <button>Sensores</button></a>
     <a href="{{ url_for('iluminacion') }}">   <button>Iluminación</button></a>
+    <a href="{{ url_for('urls') }}">   <button>URLs</button></a>
     <a href="{{ url_for('logout') }}">   <button>Salir</button></a>
-    
+
   {% endif %}
   </div>
   {% for message in get_flashed_messages() %}
